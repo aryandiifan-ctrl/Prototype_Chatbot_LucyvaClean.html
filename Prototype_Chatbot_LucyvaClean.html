@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype Chatbot LucyvaClean</title>
+<style>
+  body { margin:0; background:#f0f0f0; font-family:Arial, sans-serif; padding:15px; }
+  .phone { max-width:380px; margin:20px auto; background:#fff; border-radius:30px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.2); height:620px; display:flex; flex-direction:column; border:12px solid #111; }
+  .header { background:#0A7C6E; color:white; padding:12px 15px; display:flex; align-items:center; gap:12px; }
+  .avatar { width:42px; height:42px; background:#FF6B4A; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; color:white; }
+  .header-text { line-height:1.2; }
+  .header-title { font-size:16px; font-weight:bold; }
+  .header-sub { font-size:12px; opacity:0.9; }
+  .dot { display:inline-block; width:7px; height:7px; background:#4ADE80; border-radius:50%; margin-right:5px; }
+  .banner { background:#E8F5E9; color:#333; padding:8px; font-size:13px; text-align:center; }
+  .messages { flex:1; padding:15px; overflow-y:auto; background:#F5F2EC; }
+  .bubble { max-width:80%; padding:10px 14px; border-radius:18px; margin:8px 0; font-size:14px; line-height:1.4; }
+  .bot { background:white; border:1px solid #ddd; border-bottom-left-radius:4px; }
+  .user { background:#0A7C6E; color:white; align-self:flex-end; border-bottom-right-radius:4px; margin-left:auto; }
+  .quick { padding:10px; display:flex; flex-wrap:wrap; gap:8px; background:#F5F2EC; }
+  .chip { background:white; border:1px solid #0A7C6E; color:#0A7C6E; padding:8px 12px; border-radius:999px; font-size:13px; cursor:pointer; }
+  .input-area { padding:10px; border-top:1px solid #ddd; display:flex; }
+  .input { flex:1; padding:12px; border:1px solid #ccc; border-radius:25px; }
+  .send { margin-left:8px; padding:12px 18px; background:#FF6B4A; color:white; border:none; border-radius:50%; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="header">
+    <div class="avatar">LC</div>
+    <div class="header-text">
+      <div class="header-title">LucyvaClean Assistant</div>
+      <div class="header-sub"><span class="dot"></span>AI Assistant • Online</div>
+    </div>
+  </div>
+  <div class="banner">🤖 Kamu sedang chat dengan asisten AI otomatis, bukan admin manusia</div>
+  <div class="messages" id="messages"></div>
+  <div class="quick">
+    <div class="chip" data-q="Kak, cuci sneakers kanvas berapa ya?">💰 Tanya Harga</div>
+    <div class="chip" data-q="Kalau deep cleaning bisa selesai berapa hari?">⏱️ Estimasi Waktu</div>
+    <div class="chip" data-q="Buka sampai jam berapa kak, posisinya di mana?">📍 Lokasi & Jam</div>
+    <div class="chip" data-q="Bedanya repaint sama deep cleaning apa ya?">🧼 Jenis Treatment</div>
+    <div class="chip" data-q="Kak, kok sepatu aku masih agak kotor ya hasilnya?">😕 Komplain</div>
+  </div>
+  <div class="input-area">
+    <input class="input" id="input" placeholder="Tulis pesan...">
+    <button class="send" id="send">➤</button>
+  </div>
+</div>
+
+<script>
+const messages = document.getElementById('messages');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+
+function addMessage(text, isUser) {
+  const div = document.createElement('div');
+  div.className = `bubble ${isUser ? 'user' : 'bot'}`;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function getReply(text) {
+  const lower = text.toLowerCase();
+  if (lower.includes("sneakers") || lower.includes("harga")) {
+    return "Halo! Untuk cuci reguler sepatu kanvas mulai Rp35.000, kalau deep cleaning mulai Rp65.000 ya. Mau dijadwalkan kapan, kak?";
+  }
+  if (lower.includes("deep cleaning") || lower.includes("selesai")) {
+    return "Untuk deep cleaning biasanya 2–3 hari kerja ya kak, tergantung antrian. Kalau lagi nggak terlalu ramai bisa lebih cepat kok!";
+  }
+  if (lower.includes("jam") || lower.includes("buka") || lower.includes("lokasi")) {
+    return "Kita buka Senin–Sabtu jam 09.00–20.00 WIB, lokasi di Gebang Lor No.86, Surabaya. Kalau areanya jauh, ada layanan antar-jemput juga, loh!";
+  }
+  if (lower.includes("repaint") || lower.includes("bedanya")) {
+    return "Deep cleaning itu pembersihan menyeluruh termasuk bagian dalam & sol, sedangkan repaint itu pewarnaan ulang untuk sepatu yang warnanya sudah pudar. Mau yang mana, kak?";
+  }
+  if (lower.includes("kotor") || lower.includes("kurang bersih")) {
+    return "Maaf banget atas ketidaknyamanannya, kak 🙏 Biar bisa dibantu lebih lanjut, aku sambungkan ke admin kami ya supaya bisa dicek dan ditindaklanjuti langsung.";
+  }
+  return "Ada yang bisa dibantu kak?";
+}
+
+sendBtn.addEventListener('click', () => {
+  if (input.value.trim()) {
+    addMessage(input.value, true);
+    setTimeout(() => addMessage(getReply(input.value), false), 600);
+    input.value = '';
+  }
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const q = chip.getAttribute('data-q');
+    addMessage(q, true);
+    setTimeout(() => addMessage(getReply(q), false), 600);
+  });
+});
+
+// Greeting
+addMessage("Halo kak! 👋 Selamat datang di LucyvaClean Assistant. Ada yang bisa dibantu?", false);
+</script>
+
+</body>
+</html>
